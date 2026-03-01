@@ -1,0 +1,52 @@
+# Build artifacts
+target/
+out/
+build/
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.log
+hs_err_pid*
+replay_pid*
+
+# Maven
+.mvn/timing.properties
+dependency-reduced-pom.xml
+
+# Spring Boot
+spring.log
+
+# Test/coverage reports
+surefire-reports/
+failsafe-reports/
+jacoco.exec
+
+# IDEs/editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.project
+.classpath
+.settings/
+.factorypath
+.metadata/
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Env/local secrets
+.env
+.env.*
+!.env.example
+
+# Docker local volume folder (if used as bind mount)
+postgres_data/
