@@ -60,6 +60,7 @@ class KafkaIntegrationTest {
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
         registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
+        registry.add("spring.autoconfigure.exclude", () -> "");
     }
 
     @Autowired
