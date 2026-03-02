@@ -139,6 +139,69 @@ class OutboxDemoIntegrationTest {
         assertThat(failingTestPublisher.getSuccessfulPublishes()).isEqualTo(1);
     }
 
+    @Test
+    void returnsStructuredErrorForInvalidBody() throws Exception {
+        String invalidPayload = objectMapper.writeValueAsString(Map.of(
+                "customerId", "",
+                "msisdn", "invalid"
+        ));
+
+        MvcResult result = mockMvc.perform(post("/api/activations")
+                        .header("Idempotency-Key", "idem-" + UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidPayload))
+                .andExpect(status().isBadRequest())
+                .andReturn();
+
+        JsonNode error = objectMapper.readTree(result.getResponse().getContentAsString());
+        assertThat(error.has("timestamp")).isTrue();
+        assertThat(error.get("status").asInt()).isEqualTo(400);
+        assertThat(error.has("error")).isTrue();
+        assertThat(error.has("message")).isTrue();
+        assertThat(error.has("path")).isTrue();
+    }
+
+    @Test
+    void returnsStructuredErrorForMissingIdempotencyHeader() throws Exception {
+        String payload = objectMapper.writeValueAsString(Map.of(
+                "customerId", "customer-x",
+                "msisdn", "48123123123"
+        ));
+
+        MvcResult result = mockMvc.perform(post("/api/activations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isBadRequest())
+                .andReturn();
+
+        JsonNode error = objectMapper.readTree(result.getResponse().getContentAsString());
+        assertThat(error.get("status").asInt()).isEqualTo(400);
+        assertThat(error.get("message").asText()).containsIgnoringCase("Idempotency-Key");
+    }
+
+    @Test
+    void marksEventAsFailedAfterMaxRetries() throws Exception {
+        createActivation("idem-" + UUID.randomUUID(), "customer-dl", "48999888777", 201);
+        OutboxEvent event = outboxEventRepository.findAll().getFirst();
+        UUID eventId = event.getId();
+
+        failingTestPublisher.failNextPublishes(100);
+
+        // max-retries is 3 in test profile
+        for (int i = 0; i < 3; i++) {
+            OutboxEvent current = outboxEventRepository.findById(eventId).orElseThrow();
+            current.setNextAttemptAt(Instant.now().minusSeconds(1));
+            outboxEventRepository.saveAndFlush(current);
+
+            outboxDispatcherService.dispatchPendingEvents();
+        }
+
+        OutboxEvent finalEvent = outboxEventRepository.findById(eventId).orElseThrow();
+        assertThat(finalEvent.getStatus()).isEqualTo(OutboxEventStatus.FAILED);
+        assertThat(finalEvent.getRetryCount()).isEqualTo(3);
+        assertThat(finalEvent.getSentAt()).isNotNull();
+    }
+
     private JsonNode createActivation(String idempotencyKey, String customerId, String msisdn, int expectedStatus)
             throws Exception {
         String payload = objectMapper.writeValueAsString(Map.of(

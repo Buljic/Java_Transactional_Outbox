@@ -10,6 +10,7 @@ public class OutboxDispatcherProperties {
     private Duration fixedDelay = Duration.ofSeconds(5);
     private Duration baseBackoff = Duration.ofSeconds(2);
     private Duration maxBackoff = Duration.ofMinutes(2);
+    private int maxRetries = 10;
 
     public int getBatchSize() {
         return batchSize;
@@ -41,5 +42,13 @@ public class OutboxDispatcherProperties {
 
     public void setMaxBackoff(Duration maxBackoff) {
         this.maxBackoff = maxBackoff;
+    }
+
+    public int getMaxRetries() {
+        return maxRetries;
+    }
+
+    public void setMaxRetries(int maxRetries) {
+        this.maxRetries = maxRetries;
     }
 }

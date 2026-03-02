@@ -42,6 +42,7 @@ jacoco.exec
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+.claude/
 
 # Env/local secrets
 .env

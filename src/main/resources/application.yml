@@ -13,6 +13,21 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 0
+    consumer:
+      group-id: outbox-demo-consumer
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
 management:
   endpoints:
@@ -24,9 +39,12 @@ management:
       show-details: always
 
 outbox:
+  publisher:
+    type: ${OUTBOX_PUBLISHER_TYPE:log}
   dispatcher:
     enabled: true
     batch-size: 50
     fixed-delay: PT5S
     base-backoff: PT2S
     max-backoff: PT2M
+    max-retries: 10

@@ -5,6 +5,7 @@ outbox:
     fixed-delay: PT30S
     base-backoff: PT1S
     max-backoff: PT10S
+    max-retries: 3
 
 spring:
   jpa:

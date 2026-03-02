@@ -83,6 +83,12 @@ public class OutboxEvent {
         this.sentAt = sentAt;
     }
 
+    public void markFailed(Instant failedAt) {
+        this.status = OutboxEventStatus.FAILED;
+        this.retryCount = this.retryCount + 1;
+        this.sentAt = failedAt;
+    }
+
     public void markRetry(Instant nextAttemptAt) {
         this.status = OutboxEventStatus.PENDING;
         this.retryCount = this.retryCount + 1;

@@ -1,0 +1,16 @@
+outbox:
+  publisher:
+    type: kafka
+  dispatcher:
+    enabled: false
+    batch-size: 10
+    fixed-delay: PT30S
+    base-backoff: PT1S
+    max-backoff: PT10S
+    max-retries: 3
+
+spring:
+  jpa:
+    show-sql: false
+  autoconfigure:
+    exclude: []
