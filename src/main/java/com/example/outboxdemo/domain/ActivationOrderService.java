@@ -3,14 +3,13 @@ package com.example.outboxdemo.domain;
 import com.example.outboxdemo.persistence.ActivationOrderRepository;
 import com.example.outboxdemo.persistence.IdempotencyKeyRepository;
 import com.example.outboxdemo.persistence.OutboxEventRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class ActivationOrderService {
@@ -72,16 +71,12 @@ public class ActivationOrderService {
     }
 
     private String toPayload(ActivationOrder order, Instant now) {
-        try {
-            return objectMapper.writeValueAsString(Map.of(
-                    "activationOrderId", order.getId(),
-                    "customerId", order.getCustomerId(),
-                    "msisdn", order.getMsisdn(),
-                    "status", order.getStatus().name(),
-                    "createdAt", now.toString()
-            ));
-        } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Failed to serialize outbox payload", exception);
-        }
+        return objectMapper.writeValueAsString(Map.of(
+                "activationOrderId", order.getId(),
+                "customerId", order.getCustomerId(),
+                "msisdn", order.getMsisdn(),
+                "status", order.getStatus().name(),
+                "createdAt", now.toString()
+        ));
     }
 }

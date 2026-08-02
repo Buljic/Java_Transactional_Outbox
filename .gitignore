@@ -44,6 +44,11 @@ ehthumbs.db
 Desktop.ini
 .claude/
 
+# Personal notes
+Imad.md
+TODO.md
+PORTFOLIO_PLAN.md
+
 # Env/local secrets
 .env
 .env.*
